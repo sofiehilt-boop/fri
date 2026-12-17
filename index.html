@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f2ff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Fri">
+<title>Fri</title>
+<meta name="claude:search" content="Fri er en personlig no contact-app til at komme videre efter et forhold. Forsiden har en stor lilla, let pulserende ring, der tæller ned til midnat, og tiden uden kontakt i dage, timer og minutter, plus humør-tjek, rekorder og historik. Der er nødknap med vejrtrækning og et roligt boble-spil, huskeliste, breve der gemmes i stedet for at blive sendt, låste breve til fremtiden, kalender, en side med mønstre over hvornår trangen kommer og humøret, faktakort, en målside hvor man sætter mål som at ikke skrive før en bestemt dato med nedtælling og fremdriftsbjælke, og en sidemenu. Lys lilla og blå app med dagens sætning ved åbning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ff,#12112e);--card:light-dark(#ffffff,#1e1c47);--ink:light-dark(#25215c,#ecebff);--soft:light-dark(#6d6aa3,#a9a6e0);--acc:light-dark(#6a4cf0,#a996ff);--line:light-dark(#dfdcfb,#2f2c66);--h1:light-dark(#c9d6ff,#2a2f7a);--h2:light-dark(#e2cfff,#4a2c86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--acc);color:light-dark(#fff,#16123a)}.ghost{background:transparent;border:1.5px solid var(--line)}
+textarea,input[type=date]{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px}
+main{padding-top:env(safe-area-inset-top)}
+.wrap{max-width:620px;margin:0 auto;padding:0 18px}.muted{color:var(--soft)}.small{font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;min-height:calc(100svh - 70px);display:flex;flex-direction:column;background:radial-gradient(120% 70% at 85% 0%,var(--h1),transparent 65%),radial-gradient(110% 70% at 0% 100%,var(--h2),transparent 65%),var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))}
+.hero>.wrap{width:100%;flex:1;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:8px;min-height:46px;padding-inline-start:56px}
+.brand svg{width:30px;height:30px}
+.logo{font-family:Outfit,sans-serif;font-size:30px;font-weight:800;letter-spacing:-.3px;color:light-dark(#5a30d8,#c2a6ff);text-shadow:0 0 6px rgba(140,100,240,.25);animation:neon 2.4s ease-in-out infinite;display:inline-block}
+@keyframes neon{0%,40%,100%{transform:scale(1);text-shadow:0 0 6px rgba(140,100,240,.22)}10%{transform:scale(1.03);text-shadow:0 0 8px rgba(140,100,240,.4)}20%{transform:scale(.997)}28%{transform:scale(1.02);text-shadow:0 0 7px rgba(140,100,240,.32)}}
+.logo i{color:var(--acc);font-style:normal}
+.brand .logo{line-height:1}
+.tagl{margin-inline-start:auto;font-family:Outfit,sans-serif;font-size:16px;font-weight:800;color:light-dark(#8f70e8,#c4adff)}
+.tag{font-size:14px;color:var(--soft);margin:2px 0 0}
+#counter{flex:1;display:flex;flex-direction:column}
+.stage{position:relative;width:min(100vw,470px);aspect-ratio:1;margin:-6px auto -10px;left:50%;transform:translateX(-50%)}
+.stage canvas,.stage .fb{position:absolute;inset:0;width:100%;height:100%}
+.fb{overflow:visible}
+.fb .d1{stop-color:light-dark(#ffffff,#2c2b6e)}.fb .d2{stop-color:light-dark(#f4f7ff,#232259)}.fb .d3{stop-color:light-dark(#e2eaff,#1a1946)}
+.fb .tr{stroke:light-dark(#e9e0ff,#2e2668);filter:drop-shadow(0 0 6px rgba(180,150,255,.35))}
+.fb .beat{transform-box:view-box;transform-origin:50% 50%;animation:beat 2.4s ease-in-out infinite}
+.fb .halo{transform-box:view-box;transform-origin:50% 50%;animation:halo 2.4s ease-in-out infinite}
+@keyframes beat{0%,40%,100%{transform:scale(1)}10%{transform:scale(1.025)}20%{transform:scale(.995)}28%{transform:scale(1.015)}}
+@keyframes halo{0%,40%,100%{opacity:.3}10%,28%{opacity:.5}}
+.center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.motto{margin-inline-start:auto;font-size:14px;font-weight:800;color:#a07cff;text-shadow:0 0 6px rgba(180,140,255,.9),0 0 14px rgba(160,124,255,.6)}
+.dayn{justify-self:center;background:#a07cff;color:#fff;border-radius:99px;padding:3px 14px;font-size:14px;font-weight:700;margin-bottom:6px}
+.sum{text-align:center;margin-top:4px}
+.sumk{font-size:14px;font-weight:700;color:var(--soft)}
+.sumv{font-family:Outfit,sans-serif;font-weight:800;display:flex;justify-content:center;align-items:baseline;gap:2px 6px;flex-wrap:wrap;margin-top:2px}
+.sumv b{font-size:46px;line-height:1.05;letter-spacing:-1px;background:linear-gradient(150deg,#c4a6ff,#7a4cf0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(180,140,255,.45))}
+.sumv span{margin-inline-end:8px;color:var(--soft);font-size:18px}
+#since{font-size:13px;color:var(--soft);margin-top:2px}
+.big{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(50px,15vw,78px);line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.lab{font-size:14px;font-weight:700;color:var(--soft);margin-top:4px}
+.clock{display:flex;justify-content:center;gap:10px;margin:0}
+.clock div{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.07));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid light-dark(#fff,rgba(255,255,255,.12));box-shadow:0 8px 24px light-dark(rgba(90,70,200,.12),rgba(0,0,0,.3));border-radius:18px;padding:10px 0;width:86px;text-align:center}
+.clock b{display:block;font-family:Outfit,sans-serif;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.clock span{font-size:12px;color:var(--soft);font-weight:700}
+.rec{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.pill{border-radius:99px;padding:5px 14px;font-size:14px;font-weight:700;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));color:var(--ink)}
+.pill.hot{background:var(--acc);color:#fff}
+.next{text-align:center;font-size:15px;color:var(--soft);margin:4px 0 0}
+.brk{display:block;margin:auto auto 0;background:transparent;color:var(--soft);border:1.5px solid light-dark(rgba(106,76,240,.25),rgba(169,150,255,.3));border-radius:99px;padding:10px 22px;font-size:15px}
+.hero .note{margin:12px 0 0}
+.setup{background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.07));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:24px;padding:22px;margin-top:22px;box-shadow:0 10px 30px light-dark(rgba(90,70,200,.12),rgba(0,0,0,.3))}
+.setup p{margin:0 0 14px}
+.setup .two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.setup input{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px}
+.setup .btn{width:100%;margin-top:14px}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fa2ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M16 4a12 12 0 1 1-10.4 6" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/></svg><div><div class="logo">Fri</div></div><div class="tagl" id="tagl">Sæt dig selv fri</div></div>
+    <div id="setup" class="setup" hidden>
+      <h2 style="font-size:30px;margin-bottom:10px">Hvornår havde I kontakt sidst?</h2>
+      <p>Så starter din timer derfra. Du kan altid rette det senere.</p>
+      <div class="two">
+        <div><label for="startIn" class="small">Dato</label><input type="date" id="startIn"></div>
+        <div><label for="startT" class="small">Klokken</label><input type="time" id="startT"></div>
+      </div>
+      <button class="btn" id="startBtn">Start min timer</button>
+      <p id="setErr" role="alert" style="color:#d6336c;font-weight:700;margin:10px 0 0"></p>
+    </div>
+    <div id="counter" hidden>
+      <div class="stage">
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <svg class="fb" id="fb" viewBox="0 0 240 240" hidden><defs><linearGradient id="rg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#e6d9ff"/><stop offset="1" stop-color="#a07cff"/></linearGradient><radialGradient id="disc" cx=".4" cy=".32" r=".8"><stop offset="0" class="d1"/><stop offset=".65" class="d2"/><stop offset="1" class="d3"/></radialGradient><filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter><filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#9a6bff" flood-opacity=".25"/></filter></defs><circle class="tr" cx="120" cy="120" r="100" fill="none" stroke-width="20"/><g class="beat"><circle id="fbGlow" class="halo" cx="120" cy="120" r="100" fill="none" stroke="#b48cff" stroke-width="24" stroke-linecap="round" stroke-dasharray="628.3" stroke-dashoffset="600" transform="rotate(-90 120 120)" filter="url(#glow)"/><circle id="fbArc" cx="120" cy="120" r="100" fill="none" stroke="url(#rg)" stroke-width="20" stroke-linecap="round" stroke-dasharray="628.3" stroke-dashoffset="600" transform="rotate(-90 120 120)"/></g><circle cx="120" cy="120" r="82" fill="url(#disc)" filter="url(#sh)"/><circle id="fbIn" cx="120" cy="120" r="73" fill="none" stroke="url(#rg)" stroke-opacity=".6" stroke-width="4" stroke-linecap="round" stroke-dasharray="458.7" stroke-dashoffset="440" transform="rotate(-90 120 120)"/></svg>
+        <div class="center"><div class="dayn" id="dayN" hidden></div><div class="big"><span id="cd">24:00</span><small id="cdS" style="font-size:.4em;letter-spacing:0">:00</small></div><div class="lab">tilbage af i dag</div></div>
+      </div>
+      <div class="sum"><div class="sumk">Ingen kontakt i</div><div class="sumv"><b id="eD">0</b><span id="eDl">dage</span><b id="eH">0</b><span>timer</span><b id="eM">0</b><span>min.</span></div><div id="since"></div><b id="dNum" hidden>0</b><span id="dLab" hidden></span></div>
+      <div class="rec" id="rec"></div>
+      <p class="next" id="next" hidden></p>
+      <div id="msg" class="note" hidden></div>
+      <div style="flex:1;min-height:18px"></div>
+      <button class="brk" id="relapse">Jeg brød kontakten</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<style>
+.view{padding-top:26px}
+#v-sos,#v-why,#v-letters,#v-cal{padding-top:74px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:20px;padding:14px 12px;box-shadow:0 6px 20px light-dark(rgba(90,70,200,.08),rgba(0,0,0,.25))}
+.stat b{display:block;font-family:Outfit,sans-serif;font-size:28px;line-height:1.1}
+.stat span{font-size:13px;color:var(--soft)}
+.hist{display:grid;gap:12px;margin:14px 0}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:4px 12px;align-items:center}
+.hr .hl{grid-column:1/-1;font-size:14px}
+.hr .hb{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.hr .hb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7fa2ff,var(--acc))}
+.hr.cur .hb i{background:linear-gradient(90deg,#7fa2ff,#c084fc)}
+.hr .hd{font-family:Outfit,sans-serif;font-weight:700;text-align:end}
+.star{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-inline-start:6px}
+.note{background:var(--card);border-left:4px solid var(--acc);border-radius:12px;padding:14px 16px;margin:16px 0}
+details.set{border-top:1px solid var(--line);margin-top:22px;padding-top:6px}
+details.set summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.mood{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 6px 20px light-dark(rgba(90,70,200,.08),rgba(0,0,0,.25));margin-bottom:22px}
+.mood h3{font-size:20px}
+#moodPick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0 4px}
+#moodPick button{background:transparent;padding:6px 0;display:grid;justify-items:center;gap:4px;font-size:11px;line-height:1.2;font-weight:700;color:var(--soft);border-radius:14px}
+#moodPick button svg{transition:transform .2s}
+.f3{overflow:visible;filter:drop-shadow(0 3px 4px rgba(110,80,220,.28))}
+#moodPick .m0{animation:mSink 3.6s ease-in-out infinite}
+#moodPick .m1{animation:mShiver 2.8s ease-in-out infinite}
+#moodPick .m2{animation:mBreathe 3.2s ease-in-out infinite}
+#moodPick .m3{animation:mBob 1.8s ease-in-out infinite}
+#moodPick .m4{animation:mJoy 1.2s ease-in-out infinite}
+#moodPick button.on svg{width:46px;height:46px}
+@keyframes mSink{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(3px) scale(.96,.94)}}
+@keyframes mShiver{0%,60%,100%{transform:translateX(0)}65%{transform:translateX(-1.2px)}70%{transform:translateX(1.2px)}75%{transform:translateX(-1px)}80%{transform:translateX(1px)}85%{transform:translateX(0)}}
+@keyframes mBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes mBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes mJoy{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-6deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-5px) rotate(6deg)}}
+#moodPick button.on{background:color-mix(in srgb,#a07cff 14%,transparent);color:var(--ink)}
+#moodPick button.on svg{transform:scale(1.14)}
+#moodTxt{margin:6px 0 0;font-size:15px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.week div{display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--soft)}
+.week .td span{color:#8b5cf6;font-weight:800}
+</style>
+<section id="v-count" class="view">
+  <div class="mood">
+    <h3>Hvordan har du det i dag?</h3>
+    <div id="moodPick"></div>
+    <p id="moodTxt"></p>
+    <div class="week" id="moodWeek"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sBest">0</b><span>rekord (dage)</span></div>
+    <div class="stat"><b id="sTotal">0</b><span>dage fri i alt</span></div>
+    <div class="stat"><b id="sUrges">0</b><span>gange du lod være</span></div>
+  </div>
+  <h3 style="font-size:22px;margin-top:26px">Dine perioder</h3>
+  <p class="muted small" style="margin:4px 0 0">Hver periode tæller, også dem der sluttede.</p>
+  <div class="hist" id="hist"></div>
+  <details class="set">
+    <summary>Indstillinger og backup</summary>
+    <label for="editStart" class="small">Ret dato for sidste kontakt</label>
+    <div class="row"><input type="date" id="editStart" style="flex:1 1 180px"><button class="ghost" id="saveStart">Gem dato</button></div>
+    <p class="small muted" id="syncS">Alt bliver gemt her på din telefon. Kopiér en backup en gang imellem, og gem den fx i Noter, så du ikke mister noget.</p>
+    <div class="row"><button class="ghost" id="copyBk">Kopiér backup</button></div>
+    <label for="bkIn" class="small">Gendan: indsæt en backup herunder</label>
+    <textarea id="bkIn" rows="3"></textarea>
+    <div class="row"><button class="ghost" id="restore">Gendan backup</button></div>
+  </details>
+</section>
+
+<style>
+.sosbtn{display:grid;place-content:center;width:min(70vw,260px);aspect-ratio:1;margin:18px auto;border-radius:50%;background:linear-gradient(150deg,#7fa2ff,var(--acc));color:#fff;font-family:Outfit,sans-serif;font-size:22px;line-height:1.2;text-align:center;padding:30px;box-shadow:0 0 0 14px color-mix(in srgb,var(--acc) 18%,transparent),0 0 0 30px color-mix(in srgb,var(--acc) 8%,transparent)}
+.breath{width:min(60vw,210px);aspect-ratio:1;margin:20px auto;border-radius:50%;display:grid;place-content:center;text-align:center;background:color-mix(in srgb,var(--acc) 15%,var(--card));position:relative}
+.breath::before{content:"";position:absolute;inset:0;border-radius:50%;background:color-mix(in srgb,var(--acc) 35%,transparent);animation:br 14s ease-in-out infinite;z-index:0}
+.breath>*{position:relative}
+@keyframes br{0%{transform:scale(.55)}28.5%{transform:scale(1)}57%{transform:scale(1)}100%{transform:scale(.55)}}
+.blab{font-family:Outfit,sans-serif;font-size:24px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.time{font-family:Outfit,sans-serif;font-size:36px;font-weight:800;font-variant-numeric:tabular-nums}
+.steps{display:flex;gap:6px;margin:10px 0 20px}.steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--acc)}
+#stepBox h2{font-size:28px;margin-bottom:8px}
+.feel{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.feel button{background:var(--card);border:1.5px solid var(--line);border-radius:99px}
+.feel button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.reason{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.qs{padding-left:20px;margin:12px 0}.qs li{margin:8px 0}
+.g5{list-style:none;padding:0;display:grid;gap:8px}.g5 li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}.g5 b{font-family:Outfit,sans-serif;font-size:26px;color:var(--acc);width:24px}
+.nav2{display:flex;gap:10px;margin-top:22px}.nav2 .btn{flex:1}
+.pond{position:relative;height:340px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,light-dark(#f1ecff,#1d1a4a),light-dark(#e3eaff,#232a66));margin:14px 0 8px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.bw{position:absolute;bottom:-90px;animation:rise linear forwards}
+.bb{display:block;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 30%,#fff 0 10%,rgba(225,212,255,.9) 28%,rgba(165,130,255,.55) 70%,rgba(140,110,255,.35));box-shadow:0 0 14px rgba(170,130,255,.4),inset 0 0 8px rgba(255,255,255,.5)}
+.bb.pop{animation:popb .5s ease-out forwards}
+@keyframes rise{0%{transform:translate(0,0)}50%{transform:translate(14px,-235px)}100%{transform:translate(-8px,-470px)}}
+@keyframes popb{to{transform:scale(1.4);opacity:0}}
+.pond .bb{display:grid;place-items:center;text-align:center;padding:9px;font-size:11.5px;line-height:1.15;font-weight:800;font-style:normal;color:light-dark(#4a2fb0,#fff);word-break:normal}
+.aff{position:absolute;font-style:normal;font-family:Outfit,sans-serif;font-weight:800;font-size:22px;color:#8b5cf6;white-space:nowrap;pointer-events:none;text-shadow:0 0 10px light-dark(#fff,rgba(0,0,0,.4));animation:aff 2.3s ease-out forwards}
+@keyframes aff{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}20%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-170%) scale(1.05)}}
+.rom{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}
+.rom i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#c9b0ff,#8b5cf6);transition:width .6s}
+.spk{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;box-shadow:0 0 6px currentColor;animation:spk .7s ease-out forwards}
+@keyframes spk{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.rng{position:absolute;border-radius:50%;border:2px solid rgba(200,170,255,.95);pointer-events:none;animation:rng .5s ease-out forwards}
+@keyframes rng{from{transform:scale(.4);opacity:1}to{transform:scale(1.9);opacity:0}}
+.cmb{position:absolute;font-style:normal;font-family:Outfit,sans-serif;font-weight:800;font-size:20px;color:#8b5cf6;pointer-events:none;text-shadow:0 0 8px #fff;animation:cmb .9s ease-out forwards}
+@keyframes cmb{from{transform:translate(-50%,0) scale(.8);opacity:1}to{transform:translate(-50%,-44px) scale(1.2);opacity:0}}
+.pond.flash{animation:pflash .9s ease-out}
+@keyframes pflash{30%{box-shadow:inset 0 0 70px rgba(190,150,255,.95)}}
+.muteB{min-height:36px;padding:4px 14px;font-size:14px}
+.stack{display:grid;gap:10px}
+</style>
+<section id="v-sos" class="view" hidden>
+  <div id="sosIdle">
+    <h2 style="font-size:32px">Nødknap</h2>
+    <p class="muted">Er du tæt på at skrive til dem? Tryk på knappen. Du bliver guidet igennem 10 minutter, og trangen når som regel at falde, før de er gået.</p>
+    <button class="sosbtn" id="sosGo">Jeg er tæt på at skrive</button>
+  </div>
+  <div id="sosRun" hidden>
+    <div class="top"><div class="time" id="sosTime">10:00</div><button class="ghost" id="sosStop">Afbryd</button></div>
+    <div class="steps" id="steps"></div>
+    <div id="stepBox"></div>
+    <div class="nav2"><button class="ghost" id="prev">Tilbage</button><button class="btn" id="nextS">Næste</button></div>
+  </div>
+  <div id="sosWon" hidden>
+    <h2 style="font-size:32px">Det klarede du</h2>
+    <p id="wonTxt"></p>
+    <button class="ghost" id="wonBack">Tilbage til timeren</button>
+  </div>
+</section>
+
+<style>
+.list{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.list li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 16px}
+.list li span{flex:1;padding-top:9px;overflow-wrap:anywhere}
+.x{background:transparent;color:var(--soft);min-width:44px;padding:0;font-size:22px;font-weight:400}
+.letter{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+.letter summary{cursor:pointer;padding:12px 0;font-weight:700;min-height:44px}
+.letter p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px}
+.empty{color:var(--soft);text-align:center;padding:20px 0}
+.gain li{border-left:4px solid #b48cff}
+.fut{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:14px 16px}
+.fut svg{width:26px;height:26px;fill:none;stroke:#a07cff;stroke-width:2;flex:none}
+select{font:inherit;font-size:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 10px;min-height:44px}
+</style>
+<section id="v-why" class="view" hidden>
+  <h2 style="font-size:32px">Husk hvorfor</h2>
+  <p class="muted">Skriv dem ned, mens du ser klart. Når du savner, har hukommelsen det med at pynte på tingene. Så bliver grundene vist i dine svære øjeblikke.</p>
+  <label for="whyIn" class="small">Ny grund</label>
+  <textarea id="whyIn" rows="2" placeholder="Fx: Jeg var altid den, der undskyldte"></textarea>
+  <div class="row"><button class="btn" id="whyAdd">Tilføj</button></div>
+  <ul class="list" id="whyList"></ul>
+  <h2 style="font-size:30px;margin-top:36px">Det har jeg fået igen</h2>
+  <p class="muted">Alt det gode, der er kommet ind i dit liv, siden du valgte dig selv. Små ting tæller også.</p>
+  <label for="gainIn" class="small">Noget godt</label>
+  <textarea id="gainIn" rows="2" placeholder="Fx: Jeg sover bedre om natten"></textarea>
+  <div class="row"><button class="btn" id="gainAdd">Tilføj</button></div>
+  <ul class="list gain" id="gainList"></ul>
+</section>
+
+<style>
+.composer{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin-top:14px}
+.composer label{font-weight:700;color:var(--soft);font-size:14px}
+.composer textarea{border:0;padding:6px 0;background:transparent;resize:vertical}
+.composer textarea:focus-visible{outline:0}
+.composer .row{justify-content:flex-end;margin:6px 0 0}
+.send{display:inline-flex;gap:8px;align-items:center}
+.send svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.msgs{display:grid;gap:16px;margin:22px 0}
+.bub{justify-self:end;max-width:88%;display:grid;justify-items:end}
+.bub p{margin:0;background:linear-gradient(150deg,#7fa2ff,var(--acc));color:#fff;padding:12px 16px;border-radius:20px 20px 6px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub .meta{font-size:12px;color:var(--soft);margin-top:2px;display:flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.bub .x{font-size:12px;font-weight:700;min-height:36px}
+.bub.new{animation:pop .5s ease-out}
+.arch{background:var(--card);border:1px solid var(--line);border-radius:20px;margin:18px 0;padding:0 16px}
+.arch summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer;font-weight:700}
+.arch summary::-webkit-details-marker{display:none}
+.arch summary svg{width:22px;height:22px;fill:none;stroke:#a07cff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.arch summary span{flex:1}
+.arch summary b{background:color-mix(in srgb,#a07cff 16%,transparent);color:#7c4ff0;border-radius:99px;padding:2px 10px;font-size:14px}
+.arch summary::after{content:"›";font-size:22px;color:var(--soft);transition:transform .2s}
+.arch[open] summary::after{transform:rotate(90deg)}
+.arch .msgs{margin:6px 0 16px}
+.arch .bub p{cursor:pointer}
+.arch .bub .fu,.arch .bub.open .sh{display:none}
+.arch .bub.open .fu{display:inline}
+.arch .bub:not(.open) .meta::before{content:"Tryk for at læse hele brevet";width:100%;text-align:end;color:#8b5cf6;font-weight:700}
+@keyframes pop{from{transform:translateY(24px) scale(.9);opacity:0}}
+</style>
+<section id="v-letters" class="view" hidden>
+  <h2 style="font-size:32px">Breve</h2>
+  <p class="muted">Når du virkelig får lyst til at skrive til dem, så skriv det her. Tryk Send, og beskeden bliver gemt i appen i stedet for at blive sendt. Du kan altid gå ind og læse dem igen.</p>
+  <div class="composer">
+    <label for="letIn">Til dem</label>
+    <textarea id="letIn" rows="5" placeholder="Skriv alt det, du har lyst til at sige…"></textarea>
+    <div class="row"><button class="btn send" id="letSave">Send <svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>
+  </div>
+  <div id="letMsg" class="note" hidden></div>
+  <details class="arch"><summary><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg><span>Tidligere breve</span><b id="letCnt">0</b></summary><div class="msgs" id="letList"></div></details>
+  <h2 style="font-size:30px;margin-top:36px">Til fremtidens dig</h2>
+  <p class="muted">Skriv et brev til dig selv, som først kan åbnes senere. Fortæl dig selv, hvorfor du startede, og hvad du håber på.</p>
+  <div class="composer">
+    <label for="futIn">Kære fremtidige mig</label>
+    <textarea id="futIn" rows="5"></textarea>
+    <div class="row" style="justify-content:flex-start;align-items:center"><label class="small" for="futD">Kan åbnes om</label><select id="futD"><option value="7">7 dage</option><option value="30" selected>30 dage</option><option value="100">100 dage</option><option value="365">1 år</option></select><button class="btn" id="futSave" style="margin-inline-start:auto">Lås brevet</button></div>
+  </div>
+  <div id="futMsg" class="note" hidden></div>
+  <div class="stack" id="futList" style="margin:16px 0 30px"></div>
+</section>
+
+<style>
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.calhead button{font-size:24px;padding:0;width:48px}
+.calsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--soft);margin:0 0 14px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:30px}
+.mon{background:var(--card);border-radius:18px;padding:12px;box-shadow:0 6px 20px light-dark(rgba(90,70,200,.07),rgba(0,0,0,.25))}
+.mon h4{margin:0 0 6px;font-family:Outfit,sans-serif;font-size:15px}
+.wd,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wd b{font-size:9px;color:var(--soft);text-align:center}
+.days i{aspect-ratio:1;border-radius:50%;background:var(--line);opacity:.7}
+.days i.e{background:none}
+.days i.fu{opacity:.3}
+.days i.f,.legend i.f{background:linear-gradient(150deg,#ddccff,#9a6bff);opacity:1;box-shadow:0 0 6px rgba(160,124,255,.6)}
+.days i.c,.legend i.c{background:#f2a7c8;opacity:1}
+.days i.td,.legend i.td{background:none;box-shadow:inset 0 0 0 2px #8b5cf6,0 0 8px rgba(160,124,255,.7);opacity:1}
+</style>
+<section id="v-cal" class="view" hidden>
+  <h2 style="font-size:32px">Dit år</h2>
+  <p class="muted">Hver lilla prik er en dag uden kontakt. Se, hvor langt du er kommet.</p>
+  <div class="calhead"><button class="ghost" id="calPrev" aria-label="Forrige år">‹</button><h3 id="calY" style="font-size:26px"></h3><button class="ghost" id="calNext" aria-label="Næste år">›</button></div>
+  <div class="calsum"><div class="stat"><b id="calN">0</b><span>dage uden kontakt</span></div><div class="stat"><b id="calP">0 %</b><span>af dagene indtil nu</span></div></div>
+  <div class="legend"><span><i class="f"></i>Uden kontakt</span><span><i class="c"></i>Dag med kontakt</span><span><i class="td"></i>I dag</span></div>
+  <div class="months" id="months"></div>
+</section>
+
+<style>
+#v-fact{padding-top:74px}
+.fx{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:6px 2px 18px;scrollbar-width:none}
+.fx::-webkit-scrollbar{display:none}
+.fc{flex:0 0 100%;min-width:0;scroll-snap-align:center;background:linear-gradient(160deg,light-dark(#ffffff,#24215a),light-dark(#efe8ff,#2c2470));border-radius:28px;padding:26px 22px;min-height:340px;display:flex;flex-direction:column;box-shadow:0 10px 30px light-dark(rgba(120,90,230,.14),rgba(0,0,0,.3))}
+.fo{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-family:Outfit,sans-serif;font-weight:800;font-size:24px;color:#fff;background:radial-gradient(circle at 35% 30%,#e6d9ff,#a07cff 60%,#7a4cf0);box-shadow:0 0 18px rgba(170,130,255,.5)}
+.fc h3{font-size:27px;margin:18px 0 12px}
+.fc p{font-size:17px;margin:0 0 12px}
+.fc .lead{font-size:19px;font-weight:700;line-height:1.35;margin:0 0 16px}
+.fc ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.fc li{position:relative;padding-inline-start:22px;font-size:16px;line-height:1.45}
+.fc li::before{content:"";position:absolute;left:3px;top:.55em;width:8px;height:8px;border-radius:50%;background:#a07cff;box-shadow:0 0 6px rgba(160,124,255,.6)}
+.fc ul.act{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fc ul.act li{background:light-dark(#fff,rgba(255,255,255,.06));border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:700;font-size:15px}
+.fc ul.act li::before{display:none}
+.fc .end{margin:16px 0 0;font-weight:700;color:#8b5cf6}
+.fc .src{font-size:12px;color:var(--soft);margin-top:auto;padding-top:10px}
+.fdots{display:flex;justify-content:center;gap:6px}
+.fdots i{width:8px;height:8px;border-radius:9px;background:var(--line);transition:width .3s}
+.fdots i.on{background:#8b5cf6;width:22px}
+.fnav{display:flex;gap:10px;margin:16px 0 30px}.fnav button{flex:1}
+</style>
+<section id="v-fact" class="view" hidden>
+  <h2 style="font-size:32px">Fakta</h2>
+  <p class="muted">Hvorfor får man sådan lyst til at skrive? Swipe dig roligt igennem, et kort ad gangen.</p>
+  <div class="fx" id="fx"></div>
+  <div class="fdots" id="fdots"></div>
+  <div class="fnav"><button class="ghost" id="fPrev">Forrige</button><button class="btn" id="fNext">Næste</button></div>
+  <p class="small muted" style="margin-bottom:30px">En forenklet forklaring af, hvad forskningen peger på. Det er ikke en diagnose, og alle forhold er forskellige.</p>
+</section>
+
+<style>
+#v-mot{padding-top:74px}
+.gform{background:var(--card);border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 6px 20px light-dark(rgba(90,70,200,.08),rgba(0,0,0,.25))}
+.gform input{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.pre button{background:transparent;border:1.5px solid var(--line);border-radius:99px;min-height:38px;padding:6px 14px;font-size:14px}
+.goal{position:relative;background:var(--card);border-radius:22px;padding:18px;margin:12px 0;box-shadow:0 6px 20px light-dark(rgba(90,70,200,.08),rgba(0,0,0,.25))}
+.goal h3{font-size:19px;padding-inline-end:40px}
+.goal .x{position:absolute;top:8px;right:6px}
+.gnum{display:flex;align-items:baseline;gap:6px;margin:10px 0 8px}
+.gnum b{font-family:Outfit,sans-serif;font-size:40px;line-height:1;background:linear-gradient(150deg,#c4a6ff,#7a4cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gnum span{color:var(--soft);font-weight:700}
+.gbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.gbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c9b0ff,#8b5cf6);box-shadow:0 0 8px rgba(160,124,255,.6)}
+.gmeta{font-size:13px;color:var(--soft);margin-top:6px}
+.gpill{display:inline-block;border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px;margin-top:10px}
+.gpill.ok{background:#8b5cf6;color:#fff}
+.gpill.br{background:light-dark(#fde6ef,#3a2140);color:light-dark(#b0386a,#f2a7c8)}
+</style>
+<section id="v-mot" class="view" hidden>
+  <h2 style="font-size:32px">Mål</h2>
+  <p class="muted">Sæt dig et mål, og se dig selv komme tættere på det hver dag.</p>
+  <div class="gform">
+    <label for="goalT" class="small">Mit mål</label>
+    <input id="goalT" value="Jeg skriver ikke til dem før">
+    <label for="goalD" class="small">Dato</label>
+    <input id="goalD" type="date">
+    <div class="pre"><button data-d="7">Om 1 uge</button><button data-d="30">Om 1 måned</button><button data-d="90">Om 3 måneder</button></div>
+    <button class="btn" id="goalAdd" style="width:100%">Sæt mål</button>
+    <p class="small" id="goalErr" style="color:#d6336c;font-weight:700;margin:8px 0 0"></p>
+  </div>
+  <div id="goalList"></div>
+</section>
+
+<style>
+#v-pat{padding-top:74px}
+.pcard{background:var(--card);border-radius:22px;padding:18px;margin:12px 0;box-shadow:0 6px 20px light-dark(rgba(90,70,200,.08),rgba(0,0,0,.25))}
+.pcard h3{font-size:19px;margin-bottom:4px}
+.ins{font-weight:700;color:light-dark(#6a3fe6,#c2a6ff);margin:4px 0 12px}
+.pbar{display:grid;grid-template-columns:96px minmax(0,1fr) 28px;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+.pbar small{display:block;color:var(--soft);font-size:12px}
+.pbar .t{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar .t i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c9b0ff,#8b5cf6)}
+.pbar b{text-align:end}
+.strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:8px}
+.strip div{display:grid;justify-items:center;font-size:10px;color:var(--soft)}
+.chipl{display:flex;flex-wrap:wrap;gap:8px}
+.chipl span{background:color-mix(in srgb,#a07cff 14%,transparent);border-radius:99px;padding:5px 12px;font-weight:700;font-size:14px}
+.notes{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.notes li{border-left:3px solid #c9b0ff;padding:2px 0 2px 12px;font-size:15px}
+.notes small{display:block;color:var(--soft);font-size:12px}
+</style>
+<section id="v-pat" class="view" hidden>
+  <h2 style="font-size:32px">Dine mønstre</h2>
+  <p class="muted">Her kan du se, hvornår det er sværest, så du kan være forberedt. Mønstrene bygger på, hvornår du bruger Nødknappen, dit humør og de gange, du har brudt kontakten.</p>
+  <div id="patBox"></div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--soft);display:grid;justify-items:center;gap:2px;padding:6px 2px;font-size:12px;font-weight:700;border-radius:12px}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#b48cff;filter:drop-shadow(0 0 4px rgba(180,140,255,.55));animation:nb 2.4s ease-in-out infinite}
+nav button:nth-child(2) svg{animation-delay:.3s}nav button:nth-child(3) svg{animation-delay:.6s}nav button:nth-child(4) svg{animation-delay:.9s}
+nav button.on{color:#8b5cf6}
+nav button.on svg{color:#8b5cf6;filter:drop-shadow(0 0 7px rgba(160,124,255,.95)) drop-shadow(0 0 14px rgba(180,140,255,.6));animation:nbon 2.4s ease-in-out infinite}
+@keyframes nb{0%,40%,100%{transform:scale(1);filter:drop-shadow(0 0 3px rgba(180,140,255,.45))}10%{transform:scale(1.06);filter:drop-shadow(0 0 7px rgba(180,140,255,.85))}28%{transform:scale(1.03)}}
+@keyframes nbon{0%,40%,100%{transform:scale(1.05)}10%{transform:scale(1.18)}20%{transform:scale(1.02)}28%{transform:scale(1.12)}}
+.ov{position:fixed;inset:0;background:rgba(20,10,30,.55);display:grid;place-items:center;padding:20px;z-index:10}
+.dlg{background:var(--card);border-radius:22px;padding:22px;max-width:400px;width:100%}
+.dlg p{margin:0 0 16px;font-size:17px}
+</style>
+<nav>
+  <button data-v="count" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Tæller</button>
+  <button data-v="sos"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Nødknap</button>
+  <button data-v="why"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Huskeliste</button>
+  <button data-v="letters"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Breve</button>
+</nav>
+<style>
+#menuBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:14px;z-index:7;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:light-dark(rgba(255,255,255,.78),rgba(255,255,255,.08));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(140,100,255,.25)}
+#menuBtn svg{width:22px;height:22px;stroke:#8b5cf6;stroke-width:2.2;fill:none;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(160,124,255,.8))}
+#drawer{position:fixed;inset:0;z-index:12}
+.dback{position:absolute;inset:0;background:rgba(20,12,50,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:dfade .3s}
+.dpanel{position:absolute;top:0;bottom:0;left:0;width:min(82vw,320px);background:var(--card);padding:calc(20px + env(safe-area-inset-top)) 14px 20px;box-shadow:10px 0 40px rgba(100,70,220,.25);animation:dslide .35s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+@keyframes dslide{from{transform:translateX(-100%)}}@keyframes dfade{from{opacity:0}}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin:0 4px 18px}
+.dbrand{display:flex;align-items:center;gap:8px;cursor:pointer}
+.dback{cursor:pointer}
+.dhead button{background:transparent;font-size:30px;font-weight:400;color:var(--soft);padding:0;min-width:44px}
+.dnav{display:grid;gap:4px}
+.dnav button{display:flex;align-items:center;gap:14px;background:transparent;text-align:start;padding:12px 14px;border-radius:16px;font-size:17px}
+.dnav button svg{width:22px;height:22px;flex:none;fill:none;stroke:#a07cff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(180,140,255,.6))}
+.dnav button.on{background:color-mix(in srgb,#a07cff 15%,transparent)}
+</style>
+<button id="menuBtn" aria-label="Åbn menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+<div id="drawer" hidden><div class="dback" id="dBack"></div><aside class="dpanel"><div class="dhead"><div class="dbrand"><svg viewBox="0 0 32 32" width="28" height="28"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fa2ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M16 4a12 12 0 1 1-10.4 6" fill="none" stroke="url(#lg2)" stroke-width="5" stroke-linecap="round"/></svg><div class="logo">Fri</div></div><button id="dClose" aria-label="Luk menu">×</button></div><div class="dnav" id="dnav">
+<button data-go="count"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Forside</button>
+<button data-go="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
+<button data-go="pat"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Mønstre</button>
+<button data-go="fact"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Fakta</button>
+<button data-go="mot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Mål</button>
+<button data-go="sos"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Nødknap</button>
+<button data-go="why"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Huskeliste</button>
+<button data-go="letters"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Breve</button>
+<button data-go="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Indstillinger og backup</button>
+</div></aside></div>
+<style>
+.qv{background:light-dark(rgba(236,230,255,.72),rgba(14,12,40,.75));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.qcard{position:relative;background:var(--card);border-radius:28px;padding:30px 26px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(140,100,255,.3);animation:qin .7s cubic-bezier(.2,.8,.2,1)}
+.qk{font-size:13px;font-weight:800;color:#a07cff;margin-bottom:14px}
+.qcard p{font-family:Outfit,sans-serif;font-size:24px;line-height:1.3;font-weight:500;margin:0 0 24px}
+.qcard h3{font-size:44px;margin-bottom:10px;color:#8b5cf6}
+.qcard .btn{min-width:150px;background:linear-gradient(150deg,#c9b0ff,#8b5cf6);box-shadow:0 8px 24px rgba(140,100,255,.35)}
+.qheart{width:54px;height:54px;margin:0 auto 10px;display:block;filter:drop-shadow(0 0 12px rgba(180,140,255,.8));animation:hb 2.4s ease-in-out infinite}
+@keyframes hb{0%,40%,100%{transform:scale(1)}10%{transform:scale(1.12)}20%{transform:scale(.97)}28%{transform:scale(1.07)}}
+@keyframes qin{from{opacity:0;transform:translateY(30px) scale(.95)}}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<div class="ov qv" id="quote" hidden><div class="qcard"><svg class="qheart" viewBox="0 0 24 24"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6d9ff"/><stop offset="1" stop-color="#a07cff"/></linearGradient></defs><path d="M12 21s-7.5-4.6-7.5-10.4A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.5 2.6C19.5 16.4 12 21 12 21z" fill="url(#hg)"/></svg><div class="qk" id="qK">Dagens sætning</div><p id="qTxt"></p><button class="btn" id="qOk">Tak</button></div></div>
+<div class="ov qv" id="cele" hidden><div class="conf" id="conf"></div><div class="qcard"><div class="qk">Ny milepæl</div><h3 id="ceH"></h3><p id="ceTxt" style="font-size:20px"></p><button class="btn" id="ceOk">Tak</button></div></div>
+<div class="ov" id="brk" hidden><div class="dlg"><h3 style="font-size:22px;margin-bottom:8px">Det sker. Du starter ikke fra nul.</h3><p class="small" style="font-size:15px">Din periode på <b id="brkD"></b> bliver gemt i din historik, og din rekord står stadig. Timeren starter forfra fra nu.</p><label for="brkNote" class="small">Hvad skete der? (valgfrit, kun til dig selv)</label><textarea id="brkNote" rows="3"></textarea><div class="row"><button class="btn" id="brkOk">Start ny periode</button><button class="ghost" id="brkNo">Annuller</button></div></div></div>
+<div class="ov" id="ov" hidden><div class="dlg"><p id="ovTxt"></p><div class="row"><button class="btn" id="ovOk">Ja</button><button class="ghost" id="ovNo">Annuller</button></div></div></div>
+
+<script>
+{
+const K='nocontact.v1',DAY=864e5,MS=[1,3,7,14,30,60,90,100,180,365],SOS=10*60e3;
+let mem=null;
+const load=()=>{try{const s=localStorage.getItem(K);if(s)return JSON.parse(s)}catch(e){}return mem};
+let S=Object.assign({start:null,best:0,resets:[],periods:[],reasons:[],letters:[],urges:0,sosEnd:null},load()||{});
+const save=()=>{if(synced)S.upd=Date.now();mem=S;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}pushMain()};
+/* synk med Claude-kontoen: data ligger privat under data/users/<id> */
+let DB=null,UID=null,BASE='',synced=false,wT=null,syncing=false;
+const clean=x=>JSON.parse(JSON.stringify(x));
+const blank=()=>({start:null,best:0,resets:[],periods:[],reasons:[],letters:[],urges:0,sosEnd:null});
+function mainData(){const o=clean(S);delete o.letters;delete o.future;return o}
+function pushMain(){if(!synced)return;clearTimeout(wT);wT=setTimeout(()=>{DB.doc(BASE+'/state').set(mainData()).catch(()=>setSync('offline'))},700)}
+function pushItem(k,x){if(synced&&x)DB.doc(BASE+'/lists/'+k+'/'+x.at).set(clean(x)).catch(()=>{})}
+function dropItem(k,x){if(synced&&x)DB.doc(BASE+'/lists/'+k+'/'+x.at).delete().catch(()=>{})}
+function setSync(k){const el=document.getElementById('syncS');if(el)el.textContent='Alt bliver gemt her på din telefon. Kopiér en backup en gang imellem, og gem den fx i Noter, så du ikke mister noget.'}
+async function sync(){if(syncing)return;syncing=true;try{
+  const to=setTimeout(()=>setSync('offline'),10000);
+  const [ms,ls,fs]=await Promise.all([DB.doc(BASE+'/state').get(),DB.collection(BASE+'/lists/letters').get(),DB.collection(BASE+'/lists/future').get()]);clearTimeout(to);
+  if((ms.metadata&&ms.metadata.fromCache)||(ls.metadata&&ls.metadata.fromCache)){setSync('offline');return}
+  const sd=ms.exists?clean(ms.data()):null,sU=sd&&sd.upd||0,lU=S.upd||0;
+  const q=S.qDay;if(sd&&(sd.start||!S.start)&&sU>=lU){const L=S.letters||[],F=S.future||[];S=Object.assign(blank(),sd);S.letters=L;S.future=F}
+  const qNew=q&&(!S.qDay||q>S.qDay);if(qNew)S.qDay=q;
+  const merge=(loc,docs)=>{const m=new Map();docs.forEach(d=>{const v=clean(d.data());m.set(String(v.at),v)});const up=(loc||[]).filter(x=>!m.has(String(x.at)));up.forEach(x=>m.set(String(x.at),x));return [[...m.values()].sort((a,b)=>b.at-a.at),up]};
+  const [L,upL]=merge(S.letters,ls.docs),[F,upF]=merge(S.future,fs.docs);S.letters=L;S.future=F;
+  synced=true;mem=S;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  if(!sd||lU>sU||(!sd.start&&S.start))await DB.doc(BASE+'/state').set(mainData());
+  for(const x of upL)await DB.doc(BASE+'/lists/letters/'+x.at).set(clean(x));
+  for(const x of upF)await DB.doc(BASE+'/lists/future/'+x.at).set(clean(x));
+  if(qNew)pushMain();renderAll();setSync('ok')}catch(e){setSync(synced?'offline':'local')}finally{syncing=false}}
+async function startSync(){if(!window.claude){setSync('local');return}try{const db=await claude.use('db'),us=await claude.use('user');if(!db||!us){setSync('local');return}
+  DB=db;UID=await us.id();if(!UID){setSync('local');return}BASE='data/users/'+UID;await sync();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()})}catch(e){setSync('local')}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+const fmt=t=>new Date(t).toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'});
+const mid=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+const calDays=(a,b)=>Math.max(0,Math.round((mid(b)-mid(a))/DAY));
+const days=()=>S.start?Math.max(0,Math.floor((Date.now()-S.start)/DAY)):0;
+
+function ask(txt,ok,cb){$('ovTxt').textContent=txt;$('ovOk').textContent=ok;$('ov').hidden=false;$('ovOk').onclick=()=>{$('ov').hidden=true;cb()};$('ovNo').onclick=()=>{$('ov').hidden=true};$('ovNo').focus()}
+let msgT=null;function msg(t){const m=$('msg');m.textContent=t;m.hidden=!t;clearTimeout(msgT);if(t)msgT=setTimeout(()=>{m.hidden=true},9000)}
+
+if(!S.periods)S.periods=[];
+if(S.resets&&S.resets.length&&!S.periods.length)S.periods=S.resets.map(r=>({s:r.at-r.days*DAY,e:r.at,days:r.days}));
+const pastBest=()=>Math.max(S.best||0,0,...S.periods.map(p=>p.days));
+const short=t=>new Date(t).toLocaleDateString('da-DK',{day:'numeric',month:'short'});
+
+/* ringen: fylder sig op i løbet af dagen og nulstiller ved midnat */
+const fbGL={init(){$('gl').style.display='none';$('fb').removeAttribute('hidden')},set(p){p=Math.max(.02,Math.min(1,p));const o=String(628.3*(1-p));$('fbArc').setAttribute('stroke-dashoffset',o);$('fbGlow').setAttribute('stroke-dashoffset',o);$('fbIn').setAttribute('stroke-dashoffset',String(458.7*(1-p)))}};
+let GL=fbGL;
+GL=fbGL;GL.init();
+
+function renderCount(){
+  const has=!!S.start;$('setup').hidden=has;$('counter').hidden=!has;
+  if(!has){const n=new Date();$('startIn').value=ymd(n);$('startIn').max=ymd(n);$('startT').value=pad(n.getHours())+':'+pad(n.getMinutes())}
+  const d=days();
+  $('dNum').textContent=d;$('dLab').textContent=d===1?'dag fri':'dage fri';
+  if(has)$('since').textContent='Sidste kontakt: '+new Date(S.start).toLocaleString('da-DK',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  const nx=MS.find(m=>m>d),pv=[...MS].reverse().find(m=>m<=d)||0;
+  clock();
+  $('next').textContent=!has?'':nx?(nx-d)+(nx-d===1?' dag':' dage')+' til '+nx+(nx===1?' dag':' dage'):'Over et år. Kæmpe stort.';
+  const pb=pastBest();
+  $('rec').innerHTML=!S.periods.length?'':d>pb?'<span class="pill hot">Ny rekord</span>':`<span class="pill">Rekord: ${pb} ${pb===1?'dag':'dage'}</span>`;
+  $('sBest').textContent=Math.max(pb,d);
+  $('sTotal').textContent=S.periods.reduce((a,p)=>a+p.days,0)+d;
+  $('sUrges').textContent=S.urges;
+  const rows=[...(has?[{s:S.start,days:d,cur:1}]:[]),...[...S.periods].reverse()],mx=Math.max(1,...rows.map(x=>x.days)),best=Math.max(pb,d);
+  $('hist').innerHTML=S.periods.length?rows.map(x=>`<div class="hr${x.cur?' cur':''}"><div class="hl"><b>${x.cur?'Nu, siden '+esc(short(x.s)):esc(short(x.s))+' – '+esc(short(x.e))}</b>${x.days===best&&best>0?'<span class="star">Rekord</span>':''}${x.note?`<div class="small muted">${esc(x.note)}</div>`:''}</div><div class="hb"><i style="width:${Math.max(3,x.days/mx*100)}%"></i></div><div class="hd">${x.days} d.</div></div>`).join(''):'<p class="small muted">Her samles alle dine perioder. Hvis du bryder kontakten, bliver perioden gemt her, og din rekord står stadig.</p>';
+  if(has)$('editStart').value=ymd(new Date(S.start));
+}
+
+let lastD=null,lastMid=null;
+function clock(){if(!S.start)return;const now=Date.now(),d=days(),n=new Date(now),nxt=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1).getTime(),from=Math.max(mid(now),S.start),left=nxt-now,r=(now-from)/Math.max(1,nxt-from)*DAY,md=mid(now);
+  if(lastMid!==null&&md>lastMid)msg('Du klarede i går. En ny dag begynder nu. Én dag ad gangen.');lastMid=md;
+  $('cd').textContent=pad(Math.floor(left/36e5))+':'+pad(Math.floor(left%36e5/6e4));$('cdS').textContent=':'+pad(Math.floor(left%6e4/1e3));
+  GL.set(r/DAY);
+  const el=Math.max(0,now-S.start),ed=Math.floor(el/DAY);$('eD').textContent=ed;$('eDl').textContent=ed===1?'dag':'dage';$('eH').textContent=Math.floor(el%DAY/36e5);$('eM').textContent=Math.floor(el%36e5/6e4);
+  if(lastD!==null&&d>lastD){msg('Endnu en hel dag klaret. Nu har du holdt no contact i '+d+(d===1?' dag':' dage')+'. Én dag ad gangen.');if($('quote').hidden)checkCele()}
+  lastD=d;if($('dNum').textContent!=String(d))renderCount()}
+const withTime=(day,tm)=>{let t=parse(day);if(tm){const [h,m]=tm.split(':').map(Number);t+=h*36e5+m*6e4}return Math.min(t,Date.now())};
+function readStart(){const v=$('startIn').value.trim(),tv=$('startT').value.trim();let y,m,d,x=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(x){y=+x[1];m=+x[2];d=+x[3]}else{x=v.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/);if(x){d=+x[1];m=+x[2];y=+x[3]}}
+  if(!y)return null;const h=tv.match(/^(\d{1,2})[:.](\d{2})/),t=new Date(y,m-1,d,h?+h[1]:0,h?+h[2]:0).getTime();return isNaN(t)?null:Math.min(t,Date.now())}
+$('startBtn').onclick=()=>{try{const st=readStart();if(st==null){$('setErr').textContent='Vælg en dato først, fx 11.12.2026.';return}
+  $('setErr').textContent='';S.start=st;save();msg('Din timer kører. Hvert sekund tæller.');renderCount();scrollTo(0,0)}catch(e){$('setErr').textContent='Noget gik galt: '+e.message}};
+$('saveStart').onclick=()=>{const v=$('editStart').value;if(!v)return;const old=new Date(S.start);S.start=withTime(v,pad(old.getHours())+':'+pad(old.getMinutes()));save();msg('Datoen er rettet.');renderCount()};
+$('relapse').onclick=()=>{const d=days();$('brkD').textContent=d+(d===1?' dag':' dage');$('brkNote').value='';$('brk').hidden=false;$('brkNo').focus()};
+$('brkNo').onclick=()=>{$('brk').hidden=true};
+$('brkOk').onclick=()=>{const d=days(),pb=pastBest();S.periods.push({s:S.start,e:Date.now(),days:d,note:$('brkNote').value.trim()});S.start=Date.now();save();$('brk').hidden=true;
+  msg(d>pb?'Din periode på '+d+(d===1?' dag':' dage')+' er gemt som din nye rekord. Den kan ingen tage fra dig.':'Din periode på '+d+(d===1?' dag':' dage')+' er gemt, og din rekord på '+pb+' dage står stadig. Ny periode starter nu.');renderCount();scrollTo(0,0)};
+$('copyBk').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));msg('Backup kopieret. Sæt den ind i fx Noter.')}catch(e){$('bkIn').value=JSON.stringify(S);$('bkIn').select();msg('Kunne ikke kopiere automatisk. Backuppen står i feltet, så du kan kopiere den selv.')}};
+$('restore').onclick=()=>{let o;try{o=JSON.parse($('bkIn').value)}catch(e){msg('Det ligner ikke en backup fra appen.');return}
+  if(!o||typeof o!=='object'||!('reasons' in o)){msg('Det ligner ikke en backup fra appen.');return}
+  ask('Erstat det, der er gemt nu, med backuppen?','Gendan',()=>{S=Object.assign({start:null,best:0,resets:[],periods:[],reasons:[],letters:[],urges:0,sosEnd:null},o);if(!S.periods.length&&S.resets&&S.resets.length)S.periods=S.resets.map(r=>({s:r.at-r.days*DAY,e:r.at,days:r.days}));save();(S.letters||[]).forEach(x=>pushItem('letters',x));(S.future||[]).forEach(x=>pushItem('future',x));$('bkIn').value='';msg('Backup gendannet.');renderAll()})};
+
+/* nødknap */
+let tk=null,wonShown=false,bStart=0;
+const FEEL=['Savn','Ensomhed','Uro','Vrede','Skyld','Tristhed','Kedsomhed','Håb om at det bliver anderledes'],NS=7;
+function sosState(){const st=S.sosEnd==null?'idle':'run';$('sosIdle').hidden=st!=='idle'||wonShown;$('sosRun').hidden=st!=='run';$('sosWon').hidden=!wonShown;return st}
+const feelTxt=f=>'Det er helt okay at mærke '+esc(f.toLowerCase())+'. Følelsen er ægte, men den forsvinder ikke af at skrive til dem. Den går over af sig selv.';
+function stepHtml(i){
+  if(i===0)return '<h2>Stop. Læg telefonen fra dig et øjeblik.</h2><p>Du behøver ikke gøre noget lige nu. Følg cirklen et par gange, før du går videre.</p><div class="breath"><div><div class="blab" id="bLab">Ånd ind</div><div class="small muted">følg cirklen</div></div></div>';
+  if(i===1)return '<h2>Hvad mærker du lige nu?</h2><p class="muted">Vælg det, der passer bedst.</p><div class="feel">'+FEEL.map(f=>`<button data-f="${esc(f)}" class="${S.sosFeel===f?'on':''}">${esc(f)}</button>`).join('')+'</div><p>'+(S.sosFeel?feelTxt(S.sosFeel):'')+'</p>';
+  if(i===2)return '<h2>Husk hvorfor</h2><p class="muted">Det skrev du selv, da du så klart.</p>'+(S.reasons.length?'<ul class="list">'+S.reasons.map(r=>`<li><span style="padding:0">${esc(r.t)}</span></li>`).join('')+'</ul>':'<div class="reason">Du har ikke skrevet nogen grunde endnu. Tænk på én ting fra forholdet, der gjorde ondt, og skriv den under Grunde bagefter.</div>');
+  if(i===3){const d=days();return '<h2>Spol filmen frem</h2><p>Forestil dig, at du har sendt beskeden. Gå det langsomt igennem:</p><ul class="qs"><li>Hvad svarer de? Eller svarer de slet ikke?</li><li>Hvordan har du det om en time?</li><li>Hvordan har du det i morgen tidlig?</li>'+(S.start?`<li>Din timer står på ${d} ${d===1?'dag':'dage'}. Er beskeden det værd?</li>`:'')+'</ul><p class="muted">Lysten til at skrive handler om at få det bedre lige nu. Tænk på, hvordan du har det bagefter.</p>'}
+  if(i===4)return '<h2>Kom tilbage til rummet</h2><p>Se dig omkring, og find stille og roligt:</p><ul class="g5">'+[['5','ting du kan se'],['4','ting du kan høre'],['3','ting du kan mærke'],['2','ting du kan lugte'],['1','ting du kan smage']].map(([n,t])=>`<li><b>${n}</b>${t}</li>`).join('')+'</ul>';
+  if(i===5)return '<h2>Rolige bobler</h2><p class="muted">Tryk på boblerne i dit eget tempo. Der er ingen travlhed. Træk vejret langsomt imens.</p><button class="ghost muteB" id="muteB">'+(S.mute?'Lyd: fra':'Lyd: til')+'</button><div class="pond" id="pond"></div><div class="rom"><i id="romF"></i></div><p class="small muted" id="popN" style="text-align:center"></p>';
+  return '<h2>Hvad gør du i stedet?</h2><div class="stack"><button class="ghost" id="sosLetter">Skriv beskeden som et brev her i appen</button></div><ul class="qs"><li>Ring eller skriv til en ven. Du behøver ikke fortælle hvorfor.</li><li>Gå en tur, også bare en kort.</li><li>Tag et varmt bad, eller sæt noget musik på.</li></ul><button class="btn" id="sosWin" style="width:100%;margin-top:8px">Jeg klarede det</button>';
+}
+let gameT=null;
+function startGame(){const p=$('pond');if(!p)return;let n=0;
+  const add=()=>{if(!p.isConnected||!p.offsetParent){clearInterval(gameT);gameT=null;return}if(p.querySelectorAll('.bw').length>6)return;const w=document.createElement('span'),s=46+Math.random()*36;w.className='bw';
+    w.style.left=(Math.random()*Math.max(0,p.clientWidth-s)).toFixed(0)+'px';w.style.animationDuration=(12+Math.random()*4).toFixed(1)+'s';
+    const bb=document.createElement('i');bb.className='bb';bb.style.width=bb.style.height=s.toFixed(0)+'px';w.appendChild(bb);
+    w.addEventListener('animationend',e=>{if(e.target===w)w.remove()});p.appendChild(w)};
+  add();gameT=setInterval(add,2200);
+  let last=0,k=0;p.onclick=()=>{try{actx&&actx.state==='suspended'&&actx.resume()}catch(e){}};
+  p.onpointerdown=e=>{const b=e.target.closest('.bb');if(!b||b.classList.contains('pop'))return;const now=Date.now();k=now-last<1500?k+1:0;last=now;
+    const pr=p.getBoundingClientRect(),br=b.getBoundingClientRect(),x=br.left-pr.left+br.width/2,y=br.top-pr.top+br.height/2;
+    b.classList.add('pop');n++;burst(p,x,y,br.width,0);if(!S.mute)blop(Math.floor(Math.random()*5));
+    const g=n%12||12;$('romF').style.width=(g/12*100)+'%';
+    if(n%12===0&&!S.mute)setTimeout(chime,250);
+    b.addEventListener('animationend',()=>{const w=b.parentNode;w&&w.remove()},{once:true})}}
+let actx=null;const NOTES=[523,587,659,784,880,1047,1175,1319,1568];
+function tone(f,t,dur,vol,type){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f*.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.04);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+.05)}
+function blop(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const t=actx.currentTime,f=NOTES[Math.min(k,NOTES.length-1)];tone(f,t,.4,.15,'sine');tone(f*1.5,t+.05,.5,.04,'sine')}catch(e){}}
+function chime(){try{const t=actx.currentTime;[1047,1319,1568].forEach((f,i)=>tone(f,t+i*.09,.5,.15,'sine'))}catch(e){}}
+function burst(p,x,y,s,k){const cols=['#c9b0ff','#8b5cf6','#ffd6f2','#ffffff','#a9c4ff'];let h=`<i class="rng" style="left:${(x-s/2).toFixed(0)}px;top:${(y-s/2).toFixed(0)}px;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px"></i>`;
+  for(let j=0;j<6;j++){const a=j/6*Math.PI*2+Math.random()*.4,d=s*.7+Math.random()*s*.6;h+=`<i class="spk" style="left:${(x-4).toFixed(0)}px;top:${(y-4).toFixed(0)}px;background:${cols[j%5]};color:${cols[j%5]};--dx:${(Math.cos(a)*d).toFixed(0)}px;--dy:${(Math.sin(a)*d).toFixed(0)}px"></i>`}
+  if(k>=2)h+=`<i class="cmb" style="left:${x.toFixed(0)}px;top:${(y-s/2-14).toFixed(0)}px">×${k+1}</i>`;
+  const tmp=document.createElement('div');tmp.innerHTML=h;[...tmp.children].forEach(el=>{p.appendChild(el);setTimeout(()=>el.remove(),1000)})}
+function renderStep(){const i=S.sosStep||0;clearInterval(gameT);gameT=null;$('stepBox').innerHTML=stepHtml(i);bStart=Date.now();if(i===5)startGame();
+  $('steps').innerHTML=Array.from({length:NS},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');
+  $('prev').style.visibility=i?'visible':'hidden';$('nextS').hidden=i===NS-1;tick()}
+function tick(){if(S.sosEnd==null){clearInterval(tk);tk=null;return}
+  const left=Math.max(0,S.sosEnd-Date.now());$('sosTime').textContent=left?Math.floor(left/6e4)+':'+pad(Math.floor(left%6e4/1e3)):'10 min klaret';
+  const b=$('bLab');if(b){const ph=((Date.now()-bStart)/1e3)%14;b.textContent=ph<4?'Ånd ind':ph<8?'Hold':'Ånd ud'}}
+function startSos(){wonShown=false;S.sosEnd=Date.now()+SOS;S.sosStep=0;S.sosFeel=null;(S.urgeLog=S.urgeLog||[]).push({at:Date.now()});if(S.urgeLog.length>500)S.urgeLog.shift();save();sosState();renderStep();if(!tk)tk=setInterval(tick,1000)}
+function endSos(){clearInterval(gameT);gameT=null;S.sosEnd=null;S.sosStep=0;S.sosFeel=null;save()}
+function win(){S.urges++;{const L=S.urgeLog;if(L&&L.length)L[L.length-1].won=1}endSos();wonShown=true;
+  $('wonTxt').textContent='Det er '+S.urges+'. gang, du har ladet være. Trangen kom, og den gik igen, uden at du handlede på den.';
+  sosState();renderCount();scrollTo(0,0)}
+function toLetters(){endSos();wonShown=false;sosState();go('letters');$('letIn').focus()}
+$('stepBox').onclick=e=>{const f=e.target.closest('[data-f]');if(f){S.sosFeel=f.dataset.f;{const L=S.urgeLog;if(L&&L.length)L[L.length-1].feel=f.dataset.f}save();renderStep();return}
+  const mb=e.target.closest('#muteB');if(mb){S.mute=!S.mute;save();mb.textContent='Lyd: '+(S.mute?'fra':'til');return}
+  if(e.target.closest('#sosLetter'))toLetters();else if(e.target.closest('#sosWin'))win()};
+$('nextS').onclick=()=>{S.sosStep=Math.min(NS-1,(S.sosStep||0)+1);save();renderStep();scrollTo(0,0)};
+$('prev').onclick=()=>{S.sosStep=Math.max(0,(S.sosStep||0)-1);save();renderStep();scrollTo(0,0)};
+$('sosGo').onclick=startSos;
+$('sosStop').onclick=()=>ask('Afbryde nødknappen?','Afbryd',()=>{endSos();sosState()});
+$('wonBack').onclick=()=>{wonShown=false;sosState();go('count')};
+
+/* grunde */
+function renderWhy(){$('whyList').innerHTML=S.reasons.length?S.reasons.map((r,i)=>`<li><span>${esc(r.t)}</span><button class="x" data-i="${i}" aria-label="Slet">×</button></li>`).join(''):'<li class="empty" style="display:block;border:0;background:none">Ingen grunde endnu.</li>'}
+$('whyAdd').onclick=()=>{const t=$('whyIn').value.trim();if(!t)return;S.reasons.unshift({t,at:Date.now()});save();$('whyIn').value='';renderWhy()};
+$('whyList').onclick=e=>{const b=e.target.closest('.x');if(!b)return;S.reasons.splice(+b.dataset.i,1);save();renderWhy()};
+
+/* breve */
+const when=t=>new Date(t).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function renderLet(nw){$('letCnt').textContent=S.letters.length;$('letList').innerHTML=S.letters.length?S.letters.map((l,i)=>`<div class="bub${nw&&i===0?' new':''}"><p><span class="sh">${esc(l.t.length>80?l.t.slice(0,80).trimEnd()+'…':l.t)}</span><span class="fu">${esc(l.t)}</span></p><div class="meta">${esc(when(l.at))} · Ikke sendt, gemt i Fri<button class="x" data-i="${i}">Slet</button></div></div>`).join(''):'<p class="empty">Ingen beskeder endnu.</p>'}
+$('letSave').onclick=()=>{const t=$('letIn').value.trim();if(!t)return;S.letters.unshift({t,at:Date.now()});save();pushItem('letters',S.letters[0]);$('letIn').value='';renderLet(true);
+  const m=$('letMsg');m.textContent='Du fik det sagt. Beskeden er gemt under Tidligere breve i stedet for at blive sendt.';m.hidden=false};
+$('letList').onclick=e=>{const pb=e.target.closest('.bub p');if(pb){pb.parentNode.classList.toggle('open');return}const b=e.target.closest('.x');if(!b)return;ask('Slette beskeden? Det kan ikke fortrydes.','Slet',()=>{const it=S.letters.splice(+b.dataset.i,1)[0];save();dropItem('letters',it);renderLet()})};
+
+/* humør */
+let FID=0;
+const MOODS=[['Meget svært','#9db0d8'],['Svært','#a9bfff'],['Okay','#c9b8ff'],['Godt','#b48cff'],['Rigtig godt','#8b5cf6']];
+const face=(i,s)=>{if(i==null)return `<svg viewBox="0 0 24 24" width="${s}" height="${s}"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`;
+  const e=15.5-(i-2)*.6,c=15.5+(i-2)*1.4,L=['#dbe4f7','#dde6ff','#efe8ff','#e8d9ff','#d2bcff'],D=['#6f84b3','#7a93e6','#9580e6','#8a5ef0','#5f36c9'],gid='mg'+i+'_'+(++FID);return `<svg class="f3 m${i}" viewBox="0 0 24 24" width="${s}" height="${s}"><defs><radialGradient id="${gid}" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="${L[i]}"/><stop offset=".55" stop-color="${MOODS[i][1]}"/><stop offset="1" stop-color="${D[i]}"/></radialGradient></defs><circle cx="12" cy="12" r="11" fill="url(#${gid})"/><ellipse cx="8.8" cy="6" rx="4.2" ry="2.1" fill="#fff" opacity=".45"/><circle cx="9" cy="10.5" r="1.3" fill="#fff"/><circle cx="15" cy="10.5" r="1.3" fill="#fff"/><path d="M8 ${e} Q12 ${c} 16 ${e}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`};
+const MTXT=['Tak fordi du er ærlig. Svære dage tæller også, og du kommer igennem den her.','Det er okay at have det svært. Tag det en time ad gangen i dag.','Okay er godt nok. Du behøver ikke mere end det i dag.','Hvor dejligt. Læg mærke til, hvad der hjalp i dag.','Nyd det. Det er dig, der har arbejdet for den her dag.'];
+function renderMood(){if(!S.moods)S.moods={};const cur=S.moods[ymd(new Date())];
+  $('moodPick').innerHTML=MOODS.map((m,i)=>`<button data-m="${i}" class="${cur===i?'on':''}">${face(i,40)}<span>${m[0]}</span></button>`).join('');
+  const wd=['søn','man','tir','ons','tor','fre','lør'];let w='';
+  for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const v=S.moods[ymd(d)];w+=`<div class="${k?'':'td'}">${face(v==null?null:v,30)}<span>${k?wd[d.getDay()]:'i dag'}</span></div>`}
+  $('moodWeek').innerHTML=w;$('moodTxt').textContent=cur==null?'':MTXT[cur]}
+$('moodPick').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.moods[ymd(new Date())]=+b.dataset.m;save();renderMood()};
+
+/* det har jeg fået igen */
+function renderGain(){if(!S.gains)S.gains=[];$('gainList').innerHTML=S.gains.length?S.gains.map((r,i)=>`<li><span>${esc(r.t)}</span><button class="x" data-i="${i}" aria-label="Slet">×</button></li>`).join(''):'<li class="empty" style="display:block;border:0;background:none">Intet endnu. Hvad er blevet bare lidt bedre?</li>'}
+$('gainAdd').onclick=()=>{const t=$('gainIn').value.trim();if(!t)return;S.gains.unshift({t,at:Date.now()});save();$('gainIn').value='';renderGain()};
+$('gainList').onclick=e=>{const b=e.target.closest('.x');if(!b)return;S.gains.splice(+b.dataset.i,1);save();renderGain()};
+
+/* brev til fremtidens dig */
+function renderFut(){if(!S.future)S.future=[];const now=Date.now();let fresh=0;
+  $('futList').innerHTML=S.future.map((f,i)=>{if(now<f.open)return `<div class="fut"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Brev skrevet ${esc(short(f.at))}</b><div class="small muted">Kan åbnes ${esc(fmt(f.open))}, om ${Math.ceil((f.open-now)/DAY)} dage</div></div></div>`;
+    if(!f.seen){f.seen=1;fresh++}return `<details class="letter"><summary>Brev fra ${esc(fmt(f.at))} er klar til dig</summary><p>${esc(f.t)}</p><button class="x" style="width:auto;font-size:14px;font-weight:700" data-i="${i}">Slet</button></details>`}).join('');
+  if(fresh){save();S.future.forEach(f=>f.seen&&pushItem('future',f));msg('Et brev fra dig selv er klar til at blive åbnet. Du finder det under Breve.')}}
+$('futSave').onclick=()=>{const t=$('futIn').value.trim();if(!t)return;const n=+$('futD').value;S.future.unshift({t,at:Date.now(),open:mid(Date.now())+n*DAY});save();pushItem('future',S.future[0]);$('futIn').value='';renderFut();
+  const m=$('futMsg');m.textContent='Brevet er låst og venter på dig. Du kan åbne det om '+n+' dage.';m.hidden=false};
+$('futList').onclick=e=>{const b=e.target.closest('.x');if(!b)return;ask('Slette brevet? Det kan ikke fortrydes.','Slet',()=>{const it=S.future.splice(+b.dataset.i,1)[0];save();dropItem('future',it);renderFut()})};
+
+/* dagens sætning og fejring */
+const Q=['I dag skal du bare klare i dag.','Savn betyder ikke, at du har valgt forkert.','Du skylder ikke nogen et svar. Heller ikke dem.','Hver dag uden kontakt er en dag, hvor du vælger dig selv.','Det er okay at have en svær dag. Den tæller stadig.','Du fortjener en kærlighed, der ikke gør dig usikker.','Det, der gjorde ondt, var ikke din skyld.','Heling går ikke lige opad. Den går fremad.','Du må gerne savne nogen og stadig holde afstand.','Ro er ikke kedeligt. Ro er tryghed.','Du behøver ikke forstå alt for at give slip.','Vær lige så tålmodig med dig selv, som du var med dem.','Du har klaret alle dine svære dage indtil nu.','Dit hjerte er ikke i stykker. Det er ved at finde hjem.','Lad telefonen ligge. Lad dig selv være.','Du giver ikke op på kærligheden. Du giver plads til en bedre.','Det, du savner, er ofte det, du håbede på, og ikke det, der var.','Du har lov til at vælge fred frem for svar.','Små skridt er også skridt.','Du er ikke alene om at have det sådan.','Du er mere end det, de så i dig.','Hver gang du lader være, bliver du lidt stærkere.','Den, du er ved at blive, glæder sig til at møde dig.','Det kræver mod at gå. Og endnu mere at blive væk.','Du er ikke for meget. Du var bare det forkerte sted.','Stilhed er også et svar, og det er dit.','Du må gerne være stolt af, at du stadig står her.','Hold fast i det, du ved, også når du savner.'];
+const doy=()=>{const n=new Date();return Math.round((mid(n)-new Date(n.getFullYear(),0,1).getTime())/DAY)};
+let qTimer=null;
+function showWelcome(){const el=Math.max(0,Date.now()-S.start),d=Math.floor(el/DAY),h=Math.floor(el%DAY/36e5),m=Math.floor(el%36e5/6e4);
+  $('qK').textContent='You got this';$('qTxt').textContent='Du har klaret '+(d?d+(d===1?' dag':' dage')+' og '+h+(h===1?' time':' timer'):h+(h===1?' time':' timer')+' og '+m+(m===1?' minut':' minutter'))+' uden kontakt.';
+  $('quote').hidden=false;clearTimeout(qTimer);qTimer=setTimeout(()=>{if(!$('quote').hidden)$('qOk').click()},6000)}
+function showQuote(){$('qK').textContent='Dagens sætning';$('qTxt').textContent=Q[doy()%Q.length];$('quote').hidden=false;$('qOk').focus()}
+$('qOk').onclick=()=>{clearTimeout(qTimer);$('quote').hidden=true;checkCele()};
+const CELE={1:'Den første dag er den sværeste. Du klarede den.',3:'Tre dage. Du er ved at vænne dig til stilheden.',7:'En hel uge. Det er virkelig stort.',14:'To uger fri. Du er ved at finde din egen rytme.',30:'En måned. Se, hvor langt du er kommet.',60:'To måneder. Det, der før føltes umuligt, er blevet din hverdag.',90:'Tre måneder. Du har bygget noget nyt op for dig selv.',100:'100 dage. Du har valgt dig selv hundrede gange.',180:'Et halvt år. Vær stolt af hende, der startede.',365:'Et helt år. Du er fri.'};
+function checkCele(){if(!S.start)return;const d=days();if(!CELE[d])return;if(!S.cele)S.cele=[];const key=S.start+':'+d;if(S.cele.includes(key))return;S.cele.push(key);save();
+  $('ceH').textContent=d+(d===1?' dag':' dage');$('ceTxt').textContent=CELE[d];
+  $('conf').innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${['#c9b0ff','#8b5cf6','#a9c4ff','#ffd6f2','#ffffff'][i%5]};animation-duration:${(2.5+Math.random()*2.5).toFixed(2)}s;animation-delay:${(Math.random()*1.2).toFixed(2)}s"></i>`).join('');
+  $('cele').hidden=false;$('ceOk').focus()}
+$('ceOk').onclick=()=>{$('cele').hidden=true};
+
+/* kalender */
+let calY=new Date().getFullYear(),curView='count';
+const MON=['Januar','Februar','Marts','April','Maj','Juni','Juli','August','September','Oktober','November','December'];
+function dayStatus(){const fri=new Set(),contact=new Set(),today=mid(Date.now());
+  const ranges=S.periods.map(p=>[p.s,p.e]);if(S.start)ranges.push([S.start,null]);
+  for(const [s,e] of ranges){contact.add(mid(s));const end=e?mid(e):today;const d=new Date(mid(s));d.setDate(d.getDate()+1);
+    while(d.getTime()<end){fri.add(d.getTime());d.setDate(d.getDate()+1)}if(e)contact.add(mid(e))}
+  return {fri,contact,today}}
+function renderCal(){const {fri,contact,today}=dayStatus();let html='',cnt=0;const fm=calY===2026?11:0;
+  for(let m=fm;m<12;m++){const off=(new Date(calY,m,1).getDay()+6)%7,dim=new Date(calY,m+1,0).getDate();let c='<i class="e"></i>'.repeat(off);
+    for(let d=1;d<=dim;d++){const t=new Date(calY,m,d).getTime();let k='';
+      if(fri.has(t)){k='f';cnt++}else if(t===today&&S.start)k='td';else if(contact.has(t))k='c';else if(t>today)k='fu';
+      c+=`<i class="${k}" title="${d}. ${MON[m].toLowerCase()}"></i>`}
+    html+=`<div class="mon"><h4>${MON[m]}</h4><div class="wd"><b>M</b><b>T</b><b>O</b><b>T</b><b>F</b><b>L</b><b>S</b></div><div class="days">${c}</div></div>`}
+  $('months').innerHTML=html;$('calY').textContent=calY;$('calN').textContent=cnt;
+  const cy=new Date().getFullYear(),diy=Math.round((new Date(calY+1,0,1)-new Date(calY,0,1))/DAY),shown=Math.round((new Date(calY+1,0,1)-new Date(calY,fm,1))/DAY),passed=calY<cy?shown:calY>cy?0:Math.round((mid(Date.now())-new Date(calY,fm,1).getTime())/DAY)+1;
+  $('calP').textContent=passed?Math.round(cnt/passed*100)+' %':'–'}
+$('calPrev').onclick=()=>{calY--;renderCal()};$('calNext').onclick=()=>{calY++;renderCal()};
+
+/* sidemenu */
+$('menuBtn').onclick=()=>{$('drawer').hidden=false;document.querySelectorAll('#dnav button').forEach(b=>b.classList.toggle('on',b.dataset.go===curView))};
+$('dClose').onclick=()=>{$('drawer').hidden=true};
+$('dBack').onclick=()=>{$('drawer').hidden=true;go('count')};
+document.querySelector('.dbrand').onclick=()=>{$('drawer').hidden=true;go('count')};
+$('dnav').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;$('drawer').hidden=true;const v=b.dataset.go;
+  if(v==='set'){go('count');const s=document.querySelector('details.set');s.open=true;setTimeout(()=>s.scrollIntoView({behavior:'smooth'}),60)}else go(v)};
+
+/* fakta */
+const FACTS=[
+{t:'Du er ikke svag',l:'Trangen er en naturlig reaktion i hjernen.',b:['Det betyder ikke, at du har valgt forkert.','Rigtig mange kender præcis den følelse.','Når du forstår den, bliver den lettere at stå imod.']},
+{t:'Hjernen søger belønning',l:'Din hjerne har lært at forbinde personen med dopamin.',b:['Dopamin får os til at søge efter noget, vi forventer føles godt.','Når kontakten stopper, leder hjernen efter den velkendte belønning.','Det er den jagt, du mærker som trang.']},
+{t:'Det ligner afhængighed',l:'Kærlighedssorg sætter gang i hjernens belønningssystem.',b:['Hjernescanninger af nyligt forladte mennesker viser aktivitet i de samme områder som ved trang.','Det, du mærker, er ikke kun følelser. Det sker også i kroppen.'],s:'Fisher m.fl., Journal of Neurophysiology, 2010'},
+{t:'Op og ned gør det stærkere',l:'Uforudsigelig belønning er den sværeste at slippe.',b:['Når varme og afvisning skifter, ved hjernen aldrig, hvornår det næste gode kommer.','Det er netop det, der holder dig fast.','Samme princip gør spilleautomater svære at gå fra.']},
+{t:'Måske savner du noget andet',l:'Det er ikke nødvendigvis personen, du savner.',b:['Måske er det følelsen, trygheden ved det kendte eller håbet om, hvordan det kunne blive.','Hjernen husker de gode stunder tydeligst.']},
+{t:'Trangen er en bølge',l:'Trang stiger, topper og falder igen af sig selv.',b:['Ofte går den over i løbet af 20 til 30 minutter.','Du behøver ikke få den til at forsvinde.','Du skal bare lade den passere.']},
+{t:'Hver gang du lader være',l:'Trangen bliver svagere, jo længere du holder ud.',b:['Når belønningen udebliver, lærer hjernen langsomt at slippe.','Kontakt kan starte trangen forfra.','Derfor tæller hver dag, også de svære.']},
+{t:'Giv hjernen noget andet',l:'Din hjerne kan få dopamin mange andre steder.',b:['Gå en tur','Sæt musik på','Kom ud i dagslys','Ring til en ven','Lær noget nyt','Gør en lille opgave færdig'],e:'Når trangen kommer: brug Nødknappen.'}];
+function renderFacts(){$('fx').innerHTML=FACTS.map((f,i)=>`<article class="fc"><div class="fo">${i+1}</div><h3>${f.t}</h3><p class="lead">${f.l}</p><ul class="${f.e?'act':''}">${f.b.map(x=>`<li>${x}</li>`).join('')}</ul>${f.e?`<p class="end">${f.e}</p>`:''}${f.s?`<div class="src">Kilde: ${f.s}</div>`:''}</article>`).join('');
+  $('fdots').innerHTML=FACTS.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}
+const fIdx=()=>Math.round($('fx').scrollLeft/Math.max(1,$('fx').clientWidth+14));
+function fGo(i){i=Math.max(0,Math.min(FACTS.length-1,i));$('fx').children[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
+$('fx').addEventListener('scroll',()=>{const i=fIdx();[...$('fdots').children].forEach((d,k)=>d.classList.toggle('on',k===i));$('fNext').textContent=i===FACTS.length-1?'Til Nødknappen':'Næste'},{passive:true});
+$('fPrev').onclick=()=>fGo(fIdx()-1);
+$('fNext').onclick=()=>{const i=fIdx();if(i===FACTS.length-1)go('sos');else fGo(i+1)};
+document.addEventListener('keydown',e=>{if(curView!=='fact')return;if(e.key==='ArrowRight')fGo(fIdx()+1);if(e.key==='ArrowLeft')fGo(fIdx()-1)});
+renderFacts();
+
+/* mål */
+function goalState(g){if((S.periods||[]).some(p=>p.e>g.at&&p.e<g.end))return 'br';return Date.now()>=g.end?'ok':'run'}
+function confetti(){$('conf').innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${['#c9b0ff','#8b5cf6','#a9c4ff','#ffd6f2','#ffffff'][i%5]};animation-duration:${(2.5+Math.random()*2.5).toFixed(2)}s;animation-delay:${(Math.random()*1.2).toFixed(2)}s"></i>`).join('')}
+function renderGoals(){if(!S.goals)S.goals=[];const now=Date.now();let cel=null;
+  $('goalList').innerHTML=S.goals.length?S.goals.map((g,i)=>{const st=goalState(g),pct=Math.max(2,Math.min(100,(now-g.at)/Math.max(1,g.end-g.at)*100)),left=Math.max(0,Math.ceil((g.end-now)/DAY));
+    if(st==='ok'&&!g.cel){g.cel=1;cel=g}
+    return `<div class="goal"><button class="x" data-i="${i}" aria-label="Slet mål">×</button><h3>${esc(g.t)} ${esc(fmt(g.end))}</h3>`+
+      (st==='run'?`<div class="gnum"><b>${left}</b><span>${left===1?'dag':'dage'} tilbage</span></div><div class="gbar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="gmeta">Sat ${esc(short(g.at))} · ${Math.round(pct)} % af vejen</div>`:
+       st==='ok'?`<div class="gbar"><i style="width:100%"></i></div><span class="gpill ok">Mål nået</span>`:
+       `<span class="gpill br">Kontakten blev brudt undervejs</span><p class="small muted" style="margin:8px 0">Det er okay. Du kan starte målet forfra med samme længde.</p><button class="ghost" data-r="${i}">Start forfra</button>`)+`</div>`}).join(''):'<p class="empty">Du har ingen mål endnu. Sæt dit første ovenfor.</p>';
+  if(cel){save();$('ceH').textContent='Mål nået';$('ceTxt').textContent=cel.t+' '+fmt(cel.end)+'. Du gjorde det.';confetti();$('cele').hidden=false}}
+function setGoalDate(n){const d=new Date();d.setDate(d.getDate()+n);$('goalD').value=ymd(d)}
+$('v-mot').querySelector('.pre').onclick=e=>{const b=e.target.closest('[data-d]');if(b)setGoalDate(+b.dataset.d)};
+$('goalAdd').onclick=()=>{const t=$('goalT').value.trim()||'Jeg skriver ikke til dem før',v=$('goalD').value;if(!v){$('goalErr').textContent='Vælg en dato først.';return}
+  const end=parse(v);if(end<=Date.now()){$('goalErr').textContent='Vælg en dato i fremtiden.';return}
+  $('goalErr').textContent='';S.goals.unshift({t,at:Date.now(),end});save();renderGoals()};
+$('goalList').onclick=e=>{const r=e.target.closest('[data-r]');if(r){const g=S.goals[+r.dataset.r],len=g.end-g.at;g.at=Date.now();g.end=mid(Date.now()+len)+DAY;delete g.cel;save();renderGoals();return}
+  const b=e.target.closest('.x');if(!b)return;ask('Slette målet?','Slet',()=>{S.goals.splice(+b.dataset.i,1);save();renderGoals()})};
+setGoalDate(30);
+
+/* mønstre */
+function pbars(rows){const mx=Math.max(1,...rows.map(r=>r.c));return rows.map(r=>`<div class="pbar"><span>${r.n}${r.s?`<small>${r.s}</small>`:''}</span><div class="t"><i style="width:${(r.c/mx*100).toFixed(0)}%"></i></div><b>${r.c}</b></div>`).join('')}
+function renderPat(){const U=S.urgeLog||[],R=(S.periods||[]).filter(p=>p.e),ev=[...U.map(u=>u.at),...R.map(p=>p.e)],M=S.moods||{};let h='';
+  if(ev.length<3&&Object.keys(M).length<3){$('patBox').innerHTML='<div class="pcard"><h3>Der er ikke nok at vise endnu</h3><p class="muted" style="margin:6px 0 0">Brug Nødknappen, når trangen kommer, og tjek dit humør hver dag. Efter en uges tid begynder dine mønstre at vise sig her.</p></div>';return}
+  if(ev.length>=3){
+    const tod=[['Morgen','kl. 5–11',x=>x>=5&&x<12],['Eftermiddag','kl. 12–17',x=>x>=12&&x<18],['Aften','kl. 18–22',x=>x>=18&&x<23],['Nat','kl. 23–4',x=>x>=23||x<5]].map(([n,s,f])=>({n,s,c:ev.filter(t=>f(new Date(t).getHours())).length}));
+    const tt=[...tod].sort((a,b)=>b.c-a.c)[0];
+    h+=`<div class="pcard"><h3>Hvornår kommer trangen?</h3><p class="ins">Trangen kommer oftest ${tt.n==='Nat'?'om natten':tt.n==='Morgen'?'om morgenen':'om '+tt.n.toLowerCase()+'en'}. Planlæg noget godt på det tidspunkt.</p>${pbars(tod)}</div>`;
+    const wdN=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'],wd=wdN.map((n,i)=>({n,c:ev.filter(t=>(new Date(t).getDay()+6)%7===i).length}));
+    const tw=[...wd].sort((a,b)=>b.c-a.c)[0];
+    h+=`<div class="pcard"><h3>Hvilke dage er sværest?</h3><p class="ins">${tw.n} er tit en svær dag. Aftal gerne noget med en ven den dag.</p>${pbars(wd)}</div>`}
+  if(U.length){const won=U.filter(u=>u.won).length;h+=`<div class="pcard"><h3>Nødknappen</h3><p class="ins">Du har brugt Nødknappen ${U.length} ${U.length===1?'gang':'gange'} og klaret det ${won} ${won===1?'gang':'gange'}.</p>`;
+    const fc={};U.forEach(u=>{if(u.feel)fc[u.feel]=(fc[u.feel]||0)+1});const top=Object.entries(fc).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    h+=top.length?`<p class="small muted" style="margin:0 0 8px">Det mærker du oftest, når trangen kommer:</p><div class="chipl">${top.map(([f,c])=>`<span>${esc(f)} · ${c}</span>`).join('')}</div>`:'';h+='</div>'}
+  const days=[];for(let k=29;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);days.push({d,v:M[ymd(d)]})}
+  const avg=a=>{const v=a.filter(x=>x.v!=null);return v.length>=3?v.reduce((s,x)=>s+x.v,0)/v.length:null},a1=avg(days.slice(16)),a0=avg(days.slice(2,16));
+  if(days.some(x=>x.v!=null)){const tx=a1!=null&&a0!=null?(a1-a0>.3?'Dit humør er blevet bedre de sidste to uger. Godt gået.':a0-a1>.3?'De sidste to uger har været tungere. Vær ekstra god ved dig selv.':'Dit humør har været nogenlunde stabilt de sidste uger.'):'Tjek dit humør hver dag, så kan du se, hvordan det udvikler sig.';
+    h+=`<div class="pcard"><h3>Dit humør de sidste 30 dage</h3><p class="ins">${tx}</p><div class="strip">${days.map(x=>`<div>${face(x.v==null?null:x.v,26)}<span>${x.d.getDate()}/${x.d.getMonth()+1}</span></div>`).join('')}</div></div>`}
+  const notes=R.filter(p=>p.note).slice(-5).reverse();
+  if(notes.length)h+=`<div class="pcard"><h3>Hvad skete der, da du brød kontakten?</h3><p class="small muted" style="margin:0">Dine egne noter. Kig efter det, der går igen.</p><ul class="notes">${notes.map(p=>`<li>${esc(p.note)}<small>${esc(short(p.e))}</small></li>`).join('')}</ul></div>`;
+  $('patBox').innerHTML=h}
+
+/* navigation */
+function go(v){curView=v;document.querySelector('.hero').hidden=v!=='count';for(const s of ['count','sos','why','letters','cal','fact','mot','pat'])$('v-'+s).hidden=s!==v;if(v==='cal')renderCal();if(v==='mot')renderGoals();if(v==='pat')renderPat();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='sos'&&S.sosEnd!=null&&!tk)tk=setInterval(tick,1000);if(v==='sos'&&S.sosEnd!=null&&(S.sosStep||0)===5&&!gameT)setTimeout(startGame,0);scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+function renderAll(){renderGoals();renderCount();renderWhy();renderLet();renderMood();renderGain();renderFut();if(sosState()==='run'){renderStep();if(!tk)tk=setInterval(tick,1000)}}
+const TAGS=['Sæt dig selv fri','Bliv fri igen','Du er stærk','You got this','Du er smuk','Én dag ad gangen','Du klarer det','Vælg dig selv','Du er nok','Hold fast','Du fortjener ro','Stolt af dig','Du er værdifuld','Tro på dig selv'];
+$('tagl').textContent=TAGS[doy()%TAGS.length];
+renderAll();startSync();if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}if(S.start&&S.qDay!==ymd(new Date())){S.qDay=ymd(new Date());save();showQuote()}else if(S.start)showWelcome();else checkCele();setInterval(clock,1000);
+}
+</script>
+</body>
+</html>
