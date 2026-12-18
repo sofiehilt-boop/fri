@@ -620,11 +620,11 @@ function stepHtml(i){
 }
 let gameT=null;
 function startGame(){const p=$('pond');if(!p)return;let n=0;
-  const add=()=>{if(!p.isConnected||!p.offsetParent){clearInterval(gameT);gameT=null;return}if(p.querySelectorAll('.bw').length>6)return;const w=document.createElement('span'),s=46+Math.random()*36;w.className='bw';
-    w.style.left=(Math.random()*Math.max(0,p.clientWidth-s)).toFixed(0)+'px';w.style.animationDuration=(12+Math.random()*4).toFixed(1)+'s';
+  const add=pre=>{if(!p.isConnected||!p.offsetParent){clearInterval(gameT);gameT=null;return}if(p.querySelectorAll('.bw').length>6)return;const w=document.createElement('span'),s=46+Math.random()*36;w.className='bw';
+    w.style.left=(Math.random()*Math.max(0,p.clientWidth-s)).toFixed(0)+'px';const du=12+Math.random()*4;w.style.animationDuration=du.toFixed(1)+'s';if(pre===true)w.style.animationDelay=(-(.25+Math.random()*.5)*du).toFixed(1)+'s';
     const bb=document.createElement('i');bb.className='bb';bb.style.width=bb.style.height=s.toFixed(0)+'px';w.appendChild(bb);
     w.addEventListener('animationend',e=>{if(e.target===w)w.remove()});p.appendChild(w)};
-  add();gameT=setInterval(add,2200);
+  add(true);add(true);add(true);add();gameT=setInterval(add,2200);
   let last=0,k=0;p.onclick=()=>{try{actx&&actx.state==='suspended'&&actx.resume()}catch(e){}};
   p.onpointerdown=e=>{const b=e.target.closest('.bb');if(!b||b.classList.contains('pop'))return;const now=Date.now();k=now-last<1500?k+1:0;last=now;
     const pr=p.getBoundingClientRect(),br=b.getBoundingClientRect(),x=br.left-pr.left+br.width/2,y=br.top-pr.top+br.height/2;
@@ -801,7 +801,7 @@ function renderPat(){const U=S.urgeLog||[],R=(S.periods||[]).filter(p=>p.e),ev=[
   const days=[];for(let k=29;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);days.push({d,v:M[ymd(d)]})}
   const avg=a=>{const v=a.filter(x=>x.v!=null);return v.length>=3?v.reduce((s,x)=>s+x.v,0)/v.length:null},a1=avg(days.slice(16)),a0=avg(days.slice(2,16));
   if(days.some(x=>x.v!=null)){const tx=a1!=null&&a0!=null?(a1-a0>.3?'Dit humør er blevet bedre de sidste to uger. Godt gået.':a0-a1>.3?'De sidste to uger har været tungere. Vær ekstra god ved dig selv.':'Dit humør har været nogenlunde stabilt de sidste uger.'):'Tjek dit humør hver dag, så kan du se, hvordan det udvikler sig.';
-    h+=`<div class="pcard"><h3>Dit humør de sidste 30 dage</h3><p class="ins">${tx}</p><div class="strip">${days.map(x=>`<div>${face(x.v==null?null:x.v,26)}<span>${x.d.getDate()}/${x.d.getMonth()+1}</span></div>`).join('')}</div></div>`}
+    h+=`<div class="pcard"><h3>Dit humør de sidste 30 dage</h3><p class="ins">${tx}</p><p class="small muted" style="margin:0 0 4px">${esc(short(days[0].d))} til i dag</p><div class="strip">${days.map(x=>`<div>${face(x.v==null?null:x.v,26)}<span>${x.d.getDate()}</span></div>`).join('')}</div></div>`}
   const notes=R.filter(p=>p.note).slice(-5).reverse();
   if(notes.length)h+=`<div class="pcard"><h3>Hvad skete der, da du brød kontakten?</h3><p class="small muted" style="margin:0">Dine egne noter. Kig efter det, der går igen.</p><ul class="notes">${notes.map(p=>`<li>${esc(p.note)}<small>${esc(short(p.e))}</small></li>`).join('')}</ul></div>`;
   $('patBox').innerHTML=h}
