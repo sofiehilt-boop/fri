@@ -25,6 +25,8 @@ button,input,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px;font-weight:700}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .btn{background:var(--acc);color:light-dark(#fff,#16123a)}.ghost{background:transparent;border:1.5px solid var(--line)}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-height:48px;text-align:start}
+input::-webkit-date-and-time-value{text-align:start}
 textarea,input[type=date]{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px}
 main{padding-top:env(safe-area-inset-top)}
 .wrap{max-width:620px;margin:0 auto;padding:0 18px}.muted{color:var(--soft)}.small{font-size:14px}
@@ -383,7 +385,12 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);background:var
 <style>
 #v-mot{padding-top:74px}
 .gform{background:var(--card);border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 6px 20px light-dark(rgba(90,70,200,.08),rgba(0,0,0,.25))}
-.gform input{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+.gform input{display:block;width:100%;height:48px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;margin:4px 0 10px;-webkit-appearance:none;appearance:none;text-align:start}
+.gnew{margin:6px 0 30px}
+.gnew summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:52px;border:1.5px dashed light-dark(#c9b0ff,#5a4a9a);border-radius:18px;font-weight:800;color:light-dark(#6a3fe6,#c2a6ff)}
+.gnew summary::-webkit-details-marker{display:none}
+.gnew[open] summary{border-style:solid;margin-bottom:0}
+.gnew .gform{margin-top:10px}
 .pre{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .pre button{background:transparent;border:1.5px solid var(--line);border-radius:99px;min-height:38px;padding:6px 14px;font-size:14px}
 .goal{position:relative;background:var(--card);border-radius:22px;padding:18px;margin:12px 0;box-shadow:0 6px 20px light-dark(rgba(90,70,200,.08),rgba(0,0,0,.25))}
@@ -402,6 +409,8 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);background:var
 <section id="v-mot" class="view" hidden>
   <h2 style="font-size:32px">Mål</h2>
   <p class="muted">Sæt dig et mål, og se dig selv komme tættere på det hver dag.</p>
+  <div id="goalList"></div>
+  <details class="gnew" id="gnew"><summary>+ Sæt et nyt mål</summary>
   <div class="gform">
     <label for="goalT" class="small">Mit mål</label>
     <input id="goalT" value="Jeg skriver ikke til dem før">
@@ -411,7 +420,7 @@ select{font:inherit;font-size:16px;border:1.5px solid var(--line);background:var
     <button class="btn" id="goalAdd" style="width:100%">Sæt mål</button>
     <p class="small" id="goalErr" style="color:#d6336c;font-weight:700;margin:8px 0 0"></p>
   </div>
-  <div id="goalList"></div>
+  </details>
 </section>
 
 <style>
@@ -767,19 +776,19 @@ renderFacts();
 /* mål */
 function goalState(g){if((S.periods||[]).some(p=>p.e>g.at&&p.e<g.end))return 'br';return Date.now()>=g.end?'ok':'run'}
 function confetti(){$('conf').innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${['#c9b0ff','#8b5cf6','#a9c4ff','#ffd6f2','#ffffff'][i%5]};animation-duration:${(2.5+Math.random()*2.5).toFixed(2)}s;animation-delay:${(Math.random()*1.2).toFixed(2)}s"></i>`).join('')}
-function renderGoals(){if(!S.goals)S.goals=[];const now=Date.now();let cel=null;
+function renderGoals(){if(!S.goals)S.goals=[];if(!S.goals.length)$('gnew').open=true;const now=Date.now();let cel=null;
   $('goalList').innerHTML=S.goals.length?S.goals.map((g,i)=>{const st=goalState(g),pct=Math.max(2,Math.min(100,(now-g.at)/Math.max(1,g.end-g.at)*100)),left=Math.max(0,Math.ceil((g.end-now)/DAY));
     if(st==='ok'&&!g.cel){g.cel=1;cel=g}
     return `<div class="goal"><button class="x" data-i="${i}" aria-label="Slet mål">×</button><h3>${esc(g.t)} ${esc(fmt(g.end))}</h3>`+
       (st==='run'?`<div class="gnum"><b>${left}</b><span>${left===1?'dag':'dage'} tilbage</span></div><div class="gbar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="gmeta">Sat ${esc(short(g.at))} · ${Math.round(pct)} % af vejen</div>`:
        st==='ok'?`<div class="gbar"><i style="width:100%"></i></div><span class="gpill ok">Mål nået</span>`:
-       `<span class="gpill br">Kontakten blev brudt undervejs</span><p class="small muted" style="margin:8px 0">Det er okay. Du kan starte målet forfra med samme længde.</p><button class="ghost" data-r="${i}">Start forfra</button>`)+`</div>`}).join(''):'<p class="empty">Du har ingen mål endnu. Sæt dit første ovenfor.</p>';
+       `<span class="gpill br">Kontakten blev brudt undervejs</span><p class="small muted" style="margin:8px 0">Det er okay. Du kan starte målet forfra med samme længde.</p><button class="ghost" data-r="${i}">Start forfra</button>`)+`</div>`}).join(''):'<p class="empty">Du har ingen mål endnu. Sæt dit første herunder.</p>';
   if(cel){save();$('ceH').textContent='Mål nået';$('ceTxt').textContent=cel.t+' '+fmt(cel.end)+'. Du gjorde det.';confetti();$('cele').hidden=false}}
 function setGoalDate(n){const d=new Date();d.setDate(d.getDate()+n);$('goalD').value=ymd(d)}
 $('v-mot').querySelector('.pre').onclick=e=>{const b=e.target.closest('[data-d]');if(b)setGoalDate(+b.dataset.d)};
 $('goalAdd').onclick=()=>{const t=$('goalT').value.trim()||'Jeg skriver ikke til dem før',v=$('goalD').value;if(!v){$('goalErr').textContent='Vælg en dato først.';return}
   const end=parse(v);if(end<=Date.now()){$('goalErr').textContent='Vælg en dato i fremtiden.';return}
-  $('goalErr').textContent='';S.goals.unshift({t,at:Date.now(),end});save();renderGoals()};
+  $('goalErr').textContent='';S.goals.unshift({t,at:Date.now(),end});save();$('gnew').open=false;renderGoals();scrollTo({top:0,behavior:'smooth'})};
 $('goalList').onclick=e=>{const r=e.target.closest('[data-r]');if(r){const g=S.goals[+r.dataset.r],len=g.end-g.at;g.at=Date.now();g.end=mid(Date.now()+len)+DAY;delete g.cel;save();renderGoals();return}
   const b=e.target.closest('.x');if(!b)return;ask('Slette målet?','Slet',()=>{S.goals.splice(+b.dataset.i,1);save();renderGoals()})};
 setGoalDate(30);
